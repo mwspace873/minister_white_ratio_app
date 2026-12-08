@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minister White Production ERP — Cutting Ratio Engine</title>
+<style>
+:root{
+  --bg:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --navy:#0f172a; --navy-2:#1e293b;
+  --text:#0f172a; --muted:#475569; --border:#cbd5e1; --border-lt:#e2e8f0;
+  --primary:#1d4ed8; --primary-h:#1e40af; --accent:#d97706;
+  --in-bg:#fefce8; --in-bd:#fde047; --out-bg:#ecfdf5; --out-tx:#065f46;
+  --ok:#15803d; --ok-bg:#dcfce7; --wn:#b45309; --wn-bg:#fef3c7; --er:#b91c1c; --er-bg:#fee2e2;
+  --shadow:0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+}
+[data-theme="dark"]{
+  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --navy:#020617; --navy-2:#0f172a;
+  --text:#f1f5f9; --muted:#94a3b8; --border:#334155; --border-lt:#1e293b;
+  --primary:#3b82f6; --primary-h:#2563eb; --accent:#f59e0b;
+  --in-bg:#2d2a16; --in-bd:#854d0e; --out-bg:#064e3b; --out-tx:#a7f3d0;
+  --ok:#4ade80; --ok-bg:#14532d; --wn:#fbbf24; --wn-bg:#451a03; --er:#f87171; --er-bg:#7f1d1d;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+/* Top ERP Navigation */
+.topbar{background:var(--navy);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#f8fafc,#cbd5e1);color:#0f172a;display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:-.5px;border:1px solid rgba(255,255,255,.3)}
+.brand-title{font-size:16px;font-weight:700;letter-spacing:.3px;line-height:1.15}
+.brand-sub{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Buttons */
+.btn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.12s}
+.btn:hover{filter:brightness(.96)}
+.btn-dark{background:var(--navy-2);color:#e2e8f0;border-color:#334155}
+.btn-dark:hover{background:#334155}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-h)}
+.btn-success{background:#15803d;border-color:#15803d;color:#fff}
+.btn-success:hover{background:#166534}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-danger{color:var(--er);border-color:var(--er-bg);background:transparent}
+.btn-sm{padding:4px 8px;font-size:11.5px}
+/* Main container */
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+/* KPI Dashboard Strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border-lt);border-radius:8px;padding:10px 14px;box-shadow:var(--shadow);border-left:4px solid var(--primary)}
+.kpi.k-ok{border-left-color:var(--ok)} .kpi.k-ac{border-left-color:var(--accent)} .kpi.k-df{border-left-color:#0ea5e9}
+.kpi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+.kpi-val{font-size:20px;font-weight:700;margin-top:2px}
+.kpi-sub{font-size:11px;color:var(--muted)}
+/* Control Panel */
+.panel{background:var(--surface);border:1px solid var(--border-lt);border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.panel-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+input.in-num{background:var(--in-bg);border-color:var(--in-bd);text-align:center;font-weight:600}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline-offset:1px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-lt);align-items:center}
+.spacer{flex:1}
+/* Shade Cards */
+.card{background:var(--surface);border:1px solid var(--border-lt);border-radius:8px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.card-hd{background:var(--surface-2);padding:10px 14px;border-bottom:1px solid var(--border-lt);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shade-badge{background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.4px}
+.card-hd input{padding:4px 7px;font-size:13px}
+.card-body{padding:12px 14px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border:1px solid var(--border-lt);padding:4px 6px;text-align:center;font-size:12.5px}
+th{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase}
+td.lbl{text-align:left;font-weight:600;color:var(--muted);white-space:nowrap;width:145px;background:var(--surface-2)}
+td input{width:100%;min-width:52px;padding:4px;border-radius:4px;font-size:13px}
+td.cut{background:var(--out-bg);color:var(--out-tx);font-weight:700;font-size:13.5px}
+td.tot{background:var(--surface-2);font-weight:700}
+td.bad{background:var(--er-bg);color:var(--er);font-weight:700}
+.card-ft{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border-lt)}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.status-pill.ok{background:var(--ok-bg);color:var(--ok)}
+.status-pill.wn{background:var(--wn-bg);color:var(--wn)}
+.status-pill.er{background:var(--er-bg);color:var(--er)}
+.status-pill.em{background:var(--surface-2);color:var(--muted)}
+.metrics{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.metrics b{color:var(--text)}
+/* Paste Hint Banner */
+.hint{background:var(--surface);border:1px dashed var(--primary);border-radius:8px;padding:9px 14px;margin-bottom:14px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.hint b{color:var(--text)}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;place-items:center;z-index:100;padding:16px}
+.modal-bg.open{display:grid}
+.modal{background:var(--surface);border-radius:10px;max-width:760px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:90vh;overflow-y:auto}
+.modal h2{margin:0 0 6px;font-size:17px}
+.modal textarea{width:100%;height:190px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;white-space:pre;overflow:auto}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;box-shadow:0 10px 25px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:200;border-left:4px solid var(--accent)}
+.toast.show{opacity:1;transform:translateY(0)}
+@media print{
+  .topbar,.toolbar,.hint,.btn,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .card{break-inside:avoid;box-shadow:none;border:1px solid #999}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">MW</div>
+    <div>
+      <div class="brand-title">MINISTER WHITE · PRODUCTION ERP</div>
+      <div class="brand-sub">Cutting Ratio Automation Engine · Exact-Match (Up to 18+ Shades)</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-accent" id="btnBulk">📋 Bulk Paste from Excel</button>
+    <button class="btn btn-success" id="btnCopyAll">📑 Copy All Cut Qty (D:I)</button>
+    <button class="btn btn-dark" id="btnCsv">⬇ Export CSV</button>
+    <button class="btn btn-dark" id="btnPrint">🖨 Print Cut Plan</button>
+    <button class="btn btn-dark" id="btnTheme">🌓 Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- KPI Strip -->
+  <section class="kpis">
+    <div class="kpi"><div class="kpi-lbl">Active Shades</div><div class="kpi-val" id="kShades">0 / 1</div><div class="kpi-sub">Supports 18+ shades</div></div>
+    <div class="kpi k-ok"><div class="kpi-lbl">Total Cut Pieces</div><div class="kpi-val" id="kPieces">0</div><div class="kpi-sub" id="kPiecesSub">F/S 0 · H/S 0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total Issued Meters</div><div class="kpi-val" id="kIssued">0.00 m</div><div class="kpi-sub">Across active shades</div></div>
+    <div class="kpi k-df"><div class="kpi-lbl">Required / Net DIFF</div><div class="kpi-val" id="kDiff">0.00 m</div><div class="kpi-sub" id="kReqSub">Req: 0.00 m</div></div>
+    <div class="kpi k-ac"><div class="kpi-lbl">Exact Ratio Status</div><div class="kpi-val" id="kOk">0 / 0 OK</div><div class="kpi-sub" id="kOkSub">0% mismatch target</div></div>
+  </section>
+
+  <!-- Quality & Consumption Header Panel -->
+  <section class="panel">
+    <div class="panel-row">
+      <div class="field"><label>Quality Name</label><input id="qName" style="width:160px" placeholder="e.g. STRONIC"></div>
+      <div class="field"><label>Party / Cut Ref</label><input id="qParty" style="width:140px" placeholder="e.g. MW-26/27"></div>
+      <div class="field"><label>Fit Type (Consumption Preset)</label>
+        <select id="fitSel" style="width:210px">
+          <option value="custom">Custom (Manual H1 / I1)</option>
+          <option value="no_pocket">Without Inner Pocket & Fellar</option>
+          <option value="with_pocket">With Inner Pocket & Fellar</option>
+          <option value="smart_fit">Smart Fit & Slim Fit</option>
+        </select>
+      </div>
+      <div class="field"><label>Fabric Width</label>
+        <select id="widthSel" style="width:95px">
+          <option value="">—</option>
+          <option value="34">34"</option><option value="36">36"</option>
+          <option value="50">50"</option><option value="51">51"</option><option value="52">52"</option>
+          <option value="53">53"</option><option value="54">54"</option><option value="55">55"</option>
+          <option value="56" selected>56"</option><option value="57">57"</option><option value="58">58"</option><option value="59">59"</option>
+        </select>
+      </div>
+      <div class="field"><label>F/S m/pc (H1)</label><input id="H1" class="in-num" type="number" step="0.01" value="1.38" style="width:90px"></div>
+      <div class="field"><label>H/S m/pc (I1)</label><input id="I1" class="in-num" type="number" step="0.01" value="1.18" style="width:90px"></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnAdd">+ Add Shade</button>
+      <button class="btn" id="btnAdd18">+ Expand to 18 Shades</button>
+      <button class="btn" id="btnCopyReport">📊 Copy Full Summary</button>
+      <button class="btn" id="btnDemo">🧪 Load STRONIC44 Sample</button>
+      <span class="spacer"></span>
+      <button class="btn btn-danger" id="btnClear">🗑 Clear All</button>
+    </div>
+  </section>
+
+  <div class="hint">
+    <span>⚡ <b>Smart Copy-Paste Active:</b> Copy a <b>2-row × 6-col</b> block (F/S &amp; H/S) from Excel and paste directly into the first Stock or Projection box — both rows fill automatically! Or click <b>Bulk Paste from Excel</b> to load up to 18 shades at once.</span>
+  </div>
+
+  <div id="shadeList"></div>
+</main>
+
+<!-- Bulk Paste Modal -->
+<div class="modal-bg" id="bulkModal">
+  <div class="modal">
+    <h2>📋 Bulk Paste Shades from Excel</h2>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:13px">
+      Paste tab-separated rows copied from Excel. Supported format per shade (<b>2 rows per shade</b>):<br>
+      <code>ShadeName [Tab] IssuedMtrs [Tab] Stock36..46 (6 cols) [Tab] Proj%36..46 (6 cols) [Tab] Total% (optional)</code><br>
+      <i>Tip: Second row (H/S) can leave ShadeName and IssuedMtrs blank.</i>
+    </p>
+    <textarea id="bulkText" placeholder="SH-01&#9;561&#9;16&#9;23&#9;28&#9;20&#9;9&#9;-3&#9;5&#9;15&#9;17&#9;15&#9;9&#9;3&#9;63&#10;&#9;&#9;0&#9;12&#9;6&#9;11&#9;-3&#9;0&#9;2&#9;8&#9;10&#9;10&#9;6&#9;1&#9;37"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="btnBulkCancel">Cancel</button>
+      <button class="btn btn-primary" id="btnBulkApply">Import Shades</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SZ = [36, 38, 40, 42, 44, 46];
+const CONSUMPTION = {
+  no_pocket:   {34:[2.35,1.95],36:[2.35,1.95],50:[1.56,1.36],51:[1.53,1.33],52:[1.50,1.30],53:[1.47,1.27],54:[1.44,1.24],55:[1.41,1.21],56:[1.38,1.18],57:[1.36,1.16],58:[1.34,1.14],59:[1.32,1.12]},
+  with_pocket: {34:[2.37,1.97],36:[2.37,1.97],50:[1.58,1.38],51:[1.55,1.35],52:[1.52,1.32],53:[1.49,1.29],54:[1.46,1.26],55:[1.43,1.23],56:[1.40,1.20],57:[1.38,1.18],58:[1.36,1.16],59:[1.34,1.14]},
+  smart_fit:   {34:[2.30,1.90],36:[2.30,1.90],50:[1.51,1.31],51:[1.48,1.28],52:[1.45,1.25],53:[1.40,1.22],54:[1.39,1.19],55:[1.36,1.16],56:[1.33,1.13],57:[1.31,1.11],58:[1.29,1.09],59:[1.27,1.07]}
+};
+
+const r2 = x => Math.floor(x * 100 + 0.5 + 1e-9) / 100;
+const ce = x => Math.ceil(x - 1e-6);
+const sm = a => a.reduce((x, y) => x + y, 0);
+const num = v => { const x = parseFloat(String(v).replace('%', '').trim()); return isFinite(x) ? x : 0; };
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- Exact-Match Band Engine ---------- */
+function alloc(lo, hi, tot) {
+  const room = hi.map((h, i) => h - lo[i]), sr = sm(room), f = sr > 0 ? (tot - sm(lo)) / sr : 0;
+  let c = 0, pv = 0;
+  return lo.map((l, i) => { c += room[i]; const cur = Math.floor(c * f + 0.5); const v = l + cur - pv; pv = cur; return v; });
+}
+function solve(H, I, N, Q, t, PT) {
+  const sumt = sm(t); if (!(N > 0) || sumt <= 0) return { st: 'EMPTY' };
+  const w = Array.from({ length: 12 }, (_, i) => i < 6 ? H : I);
+  let den = 0, nu = N;
+  for (let i = 0; i < 12; i++) { den += w[i] * t[i]; nu += w[i] * Q[i]; }
+  let T = den > 0 ? nu / den : 1;
+  for (let k = 0; k < 15; k++) {
+    let d = 0, n = N;
+    for (let i = 0; i < 12; i++) if (t[i] * T > Q[i]) { d += w[i] * t[i]; n += w[i] * Q[i]; }
+    if (d > 0) T = n / d;
+  }
+  const S0 = Math.round(sm(t.map((x, i) => Math.max(x * T, Q[i]))));
+  const QF = sm(Q.slice(0, 6)), QH = sm(Q.slice(6)), tr = t.map(r2), tol = Math.max(5, 0.01 * N);
+  const pf = r2(PT[0] > 0 ? PT[0] : sm(t.slice(0, 6))), ph = r2(PT[1] > 0 ? PT[1] : sm(t.slice(6)));
+  let best = null;
+  for (let S = Math.max(1, S0 - 12); S <= S0 + 12; S++) {
+    const lo = [], hi = [], bk = []; let ok = true;
+    for (let i = 0; i < 12; i++) {
+      const l = ce(S * (tr[i] - 0.005)), h = ce(S * (tr[i] + 0.005)) - 1;
+      if (Q[i] > h) { lo.push(Q[i]); hi.push(Q[i]); bk.push(1); }
+      else { const L = Math.max(l, Q[i]); if (L > h) ok = false; lo.push(L); hi.push(h); bk.push(0); }
+    }
+    if (!ok) continue;
+    const bf = sm(bk.slice(0, 6)), bh = sm(bk.slice(6));
+    let aMin = Math.max(sm(lo.slice(0, 6)), S - sm(hi.slice(6))), aMax = Math.min(sm(hi.slice(0, 6)), S - sm(lo.slice(6)));
+    if (!bf) { aMin = Math.max(aMin, ce(S * (pf - 0.005))); aMax = Math.min(aMax, ce(S * (pf + 0.005)) - 1); }
+    if (!bh) { aMin = Math.max(aMin, S - (ce(S * (ph + 0.005)) - 1)); aMax = Math.min(aMax, S - ce(S * (ph - 0.005))); }
+    if (aMin > aMax) continue;
+    let a = H !== I ? Math.floor((N - I * (S - QH) + H * QF) / (H - I) + 0.5) : aMin;
+    a = Math.min(Math.max(a, aMin), aMax);
+    const diff = N - (H * (a - QF) + I * ((S - a) - QH));
+    if (Math.abs(diff) <= tol && (!best || Math.abs(diff) < Math.abs(best.diff))) best = { S, a, lo, hi, diff };
+  }
+  if (best) {
+    const Y = alloc(best.lo.slice(0, 6), best.hi.slice(0, 6), best.a).concat(alloc(best.lo.slice(6), best.hi.slice(6), best.S - best.a));
+    return { st: 'OK', D: Y.map((y, i) => y - Q[i]) };
+  }
+  let fb = null;
+  for (let k = 0; k <= 80; k++) {
+    const Tk = Math.max(0.25, T - 10 + 0.25 * k);
+    const D = t.map((x, i) => Math.max(0, Math.round(x * Tk) - Q[i])), Y = D.map((d, i) => d + Q[i]), S = sm(Y);
+    if (S <= 0) continue;
+    const df = [...tr.map((x, i) => Math.abs(r2(Y[i] / S) - x)), Math.abs(r2(sm(Y.slice(0, 6)) / S) - pf), Math.abs(r2(sm(Y.slice(6)) / S) - ph)];
+    const mm = df.filter(d => d > 1e-4).length, far = df.filter(d => d > 0.0101).length;
+    const diff = N - (H * sm(D.slice(0, 6)) + I * sm(D.slice(6))), sc = mm * 3 + far * 10 + Math.abs(diff);
+    if (!fb || sc < fb.sc) fb = { sc, D };
+  }
+  return fb ? { st: 'CLOSEST', D: fb.D } : { st: 'NONE' };
+}
+
+/* ---------- State & Storage ---------- */
+const STORAGE_KEY = 'mw-erp-ratio-v4';
+let shades = [];
+const blank = (idx = 1) => ({ name: 'SH-' + String(idx).padStart(2, '0'), N: '', Q: Array(12).fill(''), P: Array(12).fill(''), PT: ['', ''] });
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      qName: $('qName').value, qParty: $('qParty').value,
+      fit: $('fitSel').value, width: $('widthSel').value,
+      H: $('H1').value, I: $('I1').value, shades
+    }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (s && s.shades && s.shades.length) {
+      $('qName').value = s.qName || ''; $('qParty').value = s.qParty || '';
+      $('fitSel').value = s.fit || 'custom'; $('widthSel').value = s.width || '56';
+      $('H1').value = s.H || '1.38'; $('I1').value = s.I || '1.18';
+      shades = s.shades; return;
+    }
+  } catch (e) {}
+  shades = [blank(1)];
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const list = $('shadeList');
+  list.innerHTML = '';
+  shades.forEach((s, k) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const inRow = (lab, key, off) =>
+      `<tr><td class="lbl">${lab}</td>` +
+      SZ.map((_, j) => `<td><input class="in-num" data-k="${k}" data-f="${key}" data-i="${off + j}" value="${s[key][off + j] ?? ''}"></td>`).join('') +
+      `<td class="tot" id="t${key}${off}_${k}">0</td></tr>`;
+    card.innerHTML = `
+      <div class="card-hd">
+        <span class="shade-badge">SHADE ${k + 1}</span>
+        <div class="field"><label>Shade Name</label><input data-k="${k}" data-f="name" value="${s.name || ''}" style="width:110px"></div>
+        <div class="field"><label>Issued Meters (N)</label><input class="in-num" data-k="${k}" data-f="N" value="${s.N ?? ''}" style="width:110px" placeholder="0.00"></div>
+        <div class="field"><label>F/S Total %</label><input class="in-num" data-k="${k}" data-f="PT" data-i="0" value="${s.PT[0] ?? ''}" style="width:76px" placeholder="auto"></div>
+        <div class="field"><label>H/S Total %</label><input class="in-num" data-k="${k}" data-f="PT" data-i="1" value="${s.PT[1] ?? ''}" style="width:76px" placeholder="auto"></div>
+        <span class="spacer"></span>
+        <button class="btn btn-sm btn-success" data-copy-shade="${k}">📋 Copy Cut (2×6)</button>
+        <button class="btn btn-sm" data-dup="${k}">⧉ Duplicate</button>
+        <button class="btn btn-sm btn-danger" data-del="${k}">✕</button>
+      </div>
+      <div class="card-body">
+        <div class="sc">
+          <table>
+            <tr><th>Metric / Size</th>${SZ.map(z => `<th>${z}</th>`).join('')}<th>Total</th></tr>
+            ${inRow('Stock F/S', 'Q', 0)}
+            ${inRow('Stock H/S', 'Q', 6)}
+            ${inRow('Projection % F/S', 'P', 0)}
+            ${inRow('Projection % H/S', 'P', 6)}
+            <tr><td class="lbl">Cut Qty F/S (D:I)</td>${SZ.map((_, j) => `<td class="cut" id="d${j}_${k}"></td>`).join('')}<td class="cut" id="dt0_${k}"></td></tr>
+            <tr><td class="lbl">Cut Qty H/S (D:I)</td>${SZ.map((_, j) => `<td class="cut" id="d${6 + j}_${k}"></td>`).join('')}<td class="cut" id="dt1_${k}"></td></tr>
+            <tr><td class="lbl">Verify 1 % F/S</td>${SZ.map((_, j) => `<td id="v${j}_${k}"></td>`).join('')}<td class="tot" id="vt0_${k}"></td></tr>
+            <tr><td class="lbl">Verify 1 % H/S</td>${SZ.map((_, j) => `<td id="v${6 + j}_${k}"></td>`).join('')}<td class="tot" id="vt1_${k}"></td></tr>
+          </table>
+        </div>
+        <div class="card-ft">
+          <div class="status-pill em" id="st_${k}">Awaiting input</div>
+          <div class="metrics" id="m_${k}"></div>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+  calc();
+}
+
+function calc() {
+  const H = num($('H1').value), I = num($('I1').value);
+  let active = 0, totF = 0, totH = 0, totIss = 0, totReq = 0, okCnt = 0;
+
+  shades.forEach((s, k) => {
+    const Q = s.Q.map(num), t = s.P.map(v => num(v) / 100), PT = s.PT.map(v => num(v) / 100), N = num(s.N);
+    const set = (id, v, cls) => { const e = $(id); if (e) { e.textContent = v; if (cls !== undefined) e.className = cls; } };
+    set(`tQ0_${k}`, sm(Q.slice(0, 6))); set(`tQ6_${k}`, sm(Q.slice(6)));
+    set(`tP0_${k}`, (sm(t.slice(0, 6)) * 100).toFixed(0) + '%');
+    set(`tP6_${k}`, (sm(t.slice(6)) * 100).toFixed(0) + '%');
+
+    const r = solve(H, I, N, Q, t, PT);
+    const st = $(`st_${k}`), mm = $(`m_${k}`);
+    for (let i = 0; i < 12; i++) { set(`d${i}_${k}`, '', 'cut'); set(`v${i}_${k}`, '', ''); }
+    set(`dt0_${k}`, '', 'cut'); set(`dt1_${k}`, '', 'cut');
+    set(`vt0_${k}`, '', 'tot'); set(`vt1_${k}`, '', 'tot');
+    s._D = null; s._meta = null;
+
+    if (!r.D) {
+      st.className = 'status-pill em';
+      st.textContent = r.st === 'EMPTY' ? 'Enter issued meters & projection %' : 'NO VALID SOLUTION — check inputs';
+      mm.innerHTML = ''; return;
+    }
+
+    active++;
+    const D = r.D, Y = D.map((d, i) => d + Q[i]), S = sm(Y);
+    s._D = D;
+    const pf = r2(PT[0] > 0 ? PT[0] : sm(t.slice(0, 6))), ph = r2(PT[1] > 0 ? PT[1] : sm(t.slice(6)));
+    const blk = [];
+    for (let i = 0; i < 12; i++) {
+      set(`d${i}_${k}`, D[i], 'cut');
+      const v = r2(Y[i] / S), mis = Math.abs(v - r2(t[i])) > 1e-4;
+      set(`v${i}_${k}`, (Y[i] / S * 100).toFixed(1) + '%', mis ? 'bad' : '');
+      if (mis && D[i] === 0 && v > r2(t[i])) blk.push((i < 6 ? 'F/S ' : 'H/S ') + SZ[i % 6]);
+    }
+    const f = sm(D.slice(0, 6)), h = sm(D.slice(6)), fy = sm(Y.slice(0, 6)), hy = sm(Y.slice(6));
+    set(`dt0_${k}`, f, 'cut'); set(`dt1_${k}`, h, 'cut');
+    set(`vt0_${k}`, (fy / S * 100).toFixed(1) + '%', Math.abs(r2(fy / S) - pf) > 1e-4 ? 'bad' : 'tot');
+    set(`vt1_${k}`, (hy / S * 100).toFixed(1) + '%', Math.abs(r2(hy / S) - ph) > 1e-4 ? 'bad' : 'tot');
+
+    const req = H * f + I * h, diff = N - req;
+    totF += f; totH += h; totIss += N; totReq += req;
+    if (r.st === 'OK') {
+      okCnt++;
+      st.className = 'status-pill ok';
+      st.textContent = blk.length ? `✔ OK — Exact Match (Stock Exempt: ${blk.join(', ')})` : '✔ OK — Exact Match (0% Mismatch)';
+    } else {
+      st.className = 'status-pill wn';
+      st.textContent = blk.length ? `⚠ CLOSEST ONLY — Stock Above Projection: ${blk.join(', ')}` : '⚠ CLOSEST ONLY — Check Projection / Issued Meters';
+    }
+    s._meta = { f, h, req, diff, status: st.textContent };
+    mm.innerHTML = `<span>Cut Pieces: <b>${f + h}</b> (F/S ${f} · H/S ${h})</span><span>Final Y: <b>${S}</b></span><span>Required: <b>${req.toFixed(2)} m</b></span><span>DIFF: <b>${diff >= 0 ? '+' : ''}${diff.toFixed(2)} m</b></span>`;
+  });
+
+  // Update KPI Strip
+  $('kShades').textContent = `${active} / ${shades.length}`;
+  $('kPieces').textContent = (totF + totH).toLocaleString();
+  $('kPiecesSub').textContent = `F/S ${totF.toLocaleString()} · H/S ${totH.toLocaleString()}`;
+  $('kIssued').textContent = totIss.toFixed(2) + ' m';
+  const netDiff = totIss - totReq;
+  $('kDiff').textContent = `${netDiff >= 0 ? '+' : ''}${netDiff.toFixed(2)} m`;
+  $('kReqSub').textContent = `Req: ${totReq.toFixed(2)} m`;
+  $('kOk').textContent = `${okCnt} / ${active} OK`;
+  $('kOkSub').textContent = active ? `${Math.round(okCnt / active * 100)}% exact match rate` : '0% mismatch target';
+}
+
+/* ---------- Consumption Preset Lookup ---------- */
+function applyPreset() {
+  const fit = $('fitSel').value, w = $('widthSel').value;
+  if (fit !== 'custom' && CONSUMPTION[fit] && CONSUMPTION[fit][w]) {
+    $('H1').value = CONSUMPTION[fit][w][0].toFixed(2);
+    $('I1').value = CONSUMPTION[fit][w][1].toFixed(2);
+    save(); calc(); toast(`Applied ${w}" consumption: F/S ${$('H1').value}, H/S ${$('I1').value}`);
+  }
+}
+$('fitSel').onchange = applyPreset;
+$('widthSel').onchange = applyPreset;
+
+/* ---------- Events & Smart Paste ---------- */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (['H1', 'I1', 'qName', 'qParty'].includes(t.id)) {
+    if (t.id === 'H1' || t.id === 'I1') $('fitSel').value = 'custom';
+    save(); calc(); return;
+  }
+  const k = t.dataset.k;
+  if (k === undefined) return;
+  const f = t.dataset.f, i = t.dataset.i;
+  if (i !== undefined) shades[k][f][i] = t.value; else shades[k][f] = t.value;
+  save(); calc();
+});
+
+// Smart 1-row (6 cols) OR 2-row (2x6 or 2x7 F/S + H/S) Excel paste!
+document.addEventListener('paste', e => {
+  const t = e.target;
+  if (!t.dataset || t.dataset.i === undefined || t.dataset.f === 'PT') return;
+  const raw = (e.clipboardData || window.clipboardData).getData('text');
+  if (!raw || !/[\t,\n]/.test(raw.trim())) return;
+  e.preventDefault();
+  const k = +t.dataset.k, f = t.dataset.f, startIdx = +t.dataset.i;
+  const rows = raw.trim().split(/\r?\n/).map(r => r.split(/[\t,;]+/).map(x => x.trim().replace('%', '')));
+  if (rows.length >= 2) {
+    // 2-row paste: row 0 -> F/S (0..5), row 1 -> H/S (6..11)
+    for (let j = 0; j < 6; j++) {
+      if (rows[0][j] !== undefined && rows[0][j] !== '') shades[k][f][j] = rows[0][j];
+      if (rows[1][j] !== undefined && rows[1][j] !== '') shades[k][f][6 + j] = rows[1][j];
+    }
+    if (f === 'P') {
+      if (rows[0][6]) shades[k].PT[0] = rows[0][6];
+      if (rows[1][6]) shades[k].PT[1] = rows[1][6];
+    }
+    toast(`Pasted 2 rows (F/S + H/S) into Shade ${k + 1}`);
+  } else {
+    // 1-row paste
+    let idx = startIdx, end = startIdx < 6 ? 6 : 12;
+    rows[0].forEach(val => { if (idx < end) { shades[k][f][idx] = val; idx++; } });
+    toast(`Pasted ${rows[0].length} values into Shade ${k + 1}`);
+  }
+  save(); render();
+});
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  if (btn.dataset.del !== undefined) {
+    shades.splice(+btn.dataset.del, 1);
+    if (!shades.length) shades = [blank(1)];
+    save(); render(); return;
+  }
+  if (btn.dataset.dup !== undefined) {
+    const src = JSON.parse(JSON.stringify(shades[+btn.dataset.dup]));
+    src.name = 'SH-' + String(shades.length + 1).padStart(2, '0');
+    shades.push(src); save(); render(); toast('Shade duplicated'); return;
+  }
+  if (btn.dataset.copyShade !== undefined) {
+    const s = shades[+btn.dataset.copyShade];
+    if (!s._D) { toast('No cutting quantities to copy for this shade'); return; }
+    const txt = s._D.slice(0, 6).join('\t') + '\n' + s._D.slice(6).join('\t');
+    await copyText(txt, `Copied ${s.name || 'Shade'} Cut Qty (2×6) — ready to paste in Excel D:I`);
+  }
+});
+
+async function copyText(txt, okMsg) {
+  try { await navigator.clipboard.writeText(txt); toast(okMsg); }
+  catch (e) { window.prompt('Press Ctrl+C to copy:', txt); }
+}
+
+$('btnAdd').onclick = () => { shades.push(blank(shades.length + 1)); save(); render(); toast(`Added Shade ${shades.length}`); };
+$('btnAdd18').onclick = () => {
+  while (shades.length < 18) shades.push(blank(shades.length + 1));
+  save(); render(); toast('Expanded workspace to 18 shades');
+};
+$('btnClear').onclick = () => { if (confirm('Clear all shades and reset?')) { shades = [blank(1)]; save(); render(); toast('Workspace cleared'); } };
+$('btnCopyAll').onclick = () => {
+  const lines = [];
+  shades.forEach(s => {
+    if (s._D) { lines.push(s._D.slice(0, 6).join('\t')); lines.push(s._D.slice(6).join('\t')); }
+    else { lines.push('0\t0\t0\t0\t0\t0'); lines.push('0\t0\t0\t0\t0\t0'); }
+  });
+  copyText(lines.join('\n'), `Copied all ${shades.length} shades (D:I format) to clipboard!`);
+};
+$('btnCopyReport').onclick = () => {
+  const lines = ['Quality\tShade\tSleeve\t36\t38\t40\t42\t44\t46\tTotal\tIssuedM\tReqM\tDIFF\tStatus'];
+  const qn = $('qName').value || 'QUALITY';
+  shades.forEach(s => {
+    if (!s._D) return;
+    const m = s._meta;
+    lines.push([qn, s.name, 'F/S', ...s._D.slice(0, 6), m.f, s.N, m.req.toFixed(2), m.diff.toFixed(2), m.status].join('\t'));
+    lines.push([qn, s.name, 'H/S', ...s._D.slice(6), m.h, '', '', '', ''].join('\t'));
+  });
+  copyText(lines.join('\n'), 'Copied Full Production Report (TSV) to clipboard!');
+};
+$('btnCsv').onclick = () => {
+  const rows = [['Quality','Shade','Sleeve','36','38','40','42','44','46','Total','IssuedM','ReqM','DIFF','Status']];
+  const qn = $('qName').value || 'MINISTER_WHITE';
+  shades.forEach(s => {
+    if (!s._D) return;
+    const m = s._meta;
+    rows.push([qn, s.name, 'F/S', ...s._D.slice(0, 6), m.f, s.N, m.req.toFixed(2), m.diff.toFixed(2), `"${m.status}"`]);
+    rows.push([qn, s.name, 'H/S', ...s._D.slice(6), m.h, '', '', '', '']);
+  });
+  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `${qn.replace(/\s+/g, '_')}_Cutting_Ratio.csv`; a.click();
+  toast('Downloaded CSV report');
+};
+$('btnPrint').onclick = () => window.print();
+$('btnTheme').onclick = () => {
+  const d = document.documentElement;
+  d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
+};
+
+/* Bulk Import Modal */
+$('btnBulk').onclick = () => { $('bulkModal').classList.add('open'); $('bulkText').focus(); };
+$('btnBulkCancel').onclick = () => $('bulkModal').classList.remove('open');
+$('btnBulkApply').onclick = () => {
+  const raw = $('bulkText').value.trim();
+  if (!raw) { $('bulkModal').classList.remove('open'); return; }
+  const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '').map(l => l.split('\t').map(x => x.trim().replace('%', '')));
+  const imported = [];
+  for (let i = 0; i < lines.length; i += 2) {
+    const r1 = lines[i] || [], r2 = lines[i + 1] || [];
+    const s = blank(imported.length + 1);
+    if (r1[0]) s.name = r1[0];
+    if (r1[1]) s.N = r1[1];
+    for (let j = 0; j < 6; j++) {
+      s.Q[j] = r1[2 + j] ?? '';
+      s.Q[6 + j] = r2[2 + j] ?? '';
+      s.P[j] = r1[8 + j] ?? '';
+      s.P[6 + j] = r2[8 + j] ?? '';
+    }
+    if (r1[14]) s.PT[0] = r1[14];
+    if (r2[14]) s.PT[1] = r2[14];
+    imported.push(s);
+  }
+  if (imported.length) {
+    shades = imported; save(); render();
+    $('bulkModal').classList.remove('open');
+    toast(`Imported ${imported.length} shade(s) from Excel!`);
+  }
+};
+
+$('btnDemo').onclick = () => {
+  $('qName').value = 'STRONIC'; $('qParty').value = 'MW-26/27';
+  $('fitSel').value = 'no_pocket'; $('widthSel').value = '56';
+  $('H1').value = '1.38'; $('I1').value = '1.18';
+  shades = [
+    { name:'SH-01', N:'386.1', Q:[16,23,28,20,9,-3,0,12,6,11,-3,0], P:[5,15,17,15,9,3,2,8,10,10,6,1], PT:['63','37'] },
+    { name:'SH-02', N:'1157.8', Q:[18,52,69,58,28,9,6,29,34,33,16,3], P:[5,14,18,16,8,2,2,7,11,10,6,1], PT:['62','38'] }
+  ];
+  save(); render(); toast('Loaded STRONIC sample shades');
+};
+
+load(); render();
+</script>
+</body>
+</html>
